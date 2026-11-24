@@ -1,0 +1,102 @@
+---
+title: "Scientific Report Title"
+date: today
+author:
+  - name:
+      given: Josh M.
+      family: London
+    email: josh.london@noaa.gov
+    orcid: 0000-0002-3647-5046
+    attributes:
+      corresponding: true
+    affiliations:
+      - ref: afsc
+affiliations:
+  - id: afsc
+    name: NOAA Fisheries
+    department: Alaska Fisheries Science Center
+    group: Marine Mammal Laboratory
+    address: 7600 Sand Point Way NE
+    city: Seattle
+    region: Washington
+    country: United States
+    postal-code: 98115
+bibliography: references.json
+format:
+  jml-preprint-html: default
+  jml-preprint-typst: default
+---
+
+```{r}
+#| label: setup-config
+#| include: false
+
+library(ggplot2)
+library(gt)
+library(here)
+library(ragg)
+
+source(here::here("R", "theme.R"))
+setup_preprint_knitr()
+setup_preprint_ggplot()
+```
+
+## Introduction
+
+Replace this starter text with your scientific introduction and citations [@example2026]. Inline math such as $\lambda = \exp(r)$ and display equations render with STIX2 in HTML and New Computer Modern Math in Typst.
+
+## Methods
+
+Describe study design, data sources, and statistical formulation:
+
+$$
+y_i \sim \text{Normal}(\mu_i, \sigma^2)
+$$
+
+## Results
+
+Reference figures (@fig-example) and tables (@tbl-example) using standard Quarto cross-references.
+
+```{r}
+#| label: fig-example
+#| fig-cap: "Example figure using Source Sans 3 typography and the shared ggplot2 theme."
+#| fig-width: 6.5
+#| fig-height: 3.5
+
+set.seed(7319)
+example_df <- data.frame(
+  year = 2016:2025,
+  value = round(100 + cumsum(rnorm(10, mean = 2, sd = 5)), 1)
+)
+
+ggplot(example_df, aes(x = year, y = value)) +
+  geom_line(color = "#1C2D42", linewidth = 0.9) +
+  geom_point(color = "#005EA8", size = 2) +
+  labs(
+    title = "Example Time Series",
+    x = "Year",
+    y = "Index"
+  )
+```
+
+```{r}
+#| label: tbl-example
+#| tbl-cap: "Example summary table styled with `style_preprint_gt()`."
+
+summary_tbl <- data.frame(
+  Metric = c("Start year", "End year", "Mean index"),
+  Value = c(
+    format_year(min(example_df$year)),
+    format_year(max(example_df$year)),
+    sprintf("%.1f", mean(example_df$value))
+  )
+)
+
+gt(summary_tbl) |>
+  style_preprint_gt()
+```
+
+## References
+
+::: {#refs}
+:::

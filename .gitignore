@@ -1,0 +1,19 @@
+# Quarto & R build artifacts
+/.quarto/
+*_files/
+*_cache/
+*.html
+*.pdf
+*.typ
+!_extensions/**
+
+# R session & user files
+.Rhistory
+.RData
+.Rproj.user/
+.Renviron
+
+# OS files
+.DS_Store
+
+**/*.quarto_ipynb

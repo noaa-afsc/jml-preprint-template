@@ -1,0 +1,41 @@
+meta:
+  name: JML Preprint
+color:
+  palette:
+    body-text: "#212121"
+    heading: "#1C2D42"
+    muted: "#4A5568"
+    link: "#005EA8"
+    caption: "#254E70"
+  foreground: body-text
+  primary: heading
+typography:
+  fonts:
+    - family: STIX Two Text
+      source: google
+      weight: [400, 700]
+      style: [normal, italic]
+    - family: Source Sans 3
+      source: google
+      weight: [400, 700]
+      style: [normal, italic]
+  base:
+    family: STIX Two Text
+    weight: 400
+    line-height: 1.5
+  headings:
+    family: Source Sans 3
+    weight: 400
+    color: heading
+    line-height: 1.25
+  link:
+    color: link
+defaults:
+  bootstrap:
+    rules: |
+      table, .table, .gt_table {
+        font-family: "Source Sans 3", sans-serif;
+        font-size: 0.98rem;
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+      }

@@ -1,0 +1,24 @@
+[
+    {
+        "id": "example2026",
+        "type": "article-journal",
+        "title": "Example citation for jml-preprint template",
+        "author": [
+            {
+                "family": "London",
+                "given": "Josh M."
+            }
+        ],
+        "issued": {
+            "date-parts": [
+                [
+                    2026
+                ]
+            ]
+        },
+        "container-title": "Journal of Example Marine Science",
+        "volume": "1",
+        "issue": "1",
+        "page": "1-10"
+    }
+]
