@@ -73,6 +73,19 @@ $endif$
 $endif$
 $if(brand)$
   caption-color: brand-color.at("caption", default: rgb("#254E70")),
+  muted-color: brand-color.at("muted", default: rgb("#595959")),
+  accent-link-color: brand-color.at("link", default: rgb("#005EA8")),
+  line-number-color: brand-color.at("muted", default: rgb("#595959")),
+$endif$
+  color-captions: $if(color-captions)$true$else$false$endif$,
+$if(line-numbers)$
+  line-numbers: true,
+$endif$
+$if(line-number-step)$
+  line-number-step: $line-number-step$,
+$endif$
+$if(line-number-scope)$
+  line-number-scope: "$line-number-scope$",
 $endif$
 $if(section-numbering)$
   sectionnumbering: "$section-numbering$",

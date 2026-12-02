@@ -11,21 +11,32 @@ contributes:
       date-format: "MMMM YYYY"
       citeproc: true
       number-sections: false
+      color-captions: true
       execute:
         echo: false
         warning: false
         message: false
     html:
+      # Effective 192 DPI with Quarto's default `fig-format: retina` (2x).
+      fig-dpi: 96
       theme:
         - brand
         - styles/custom.scss
+      filters:
+        - path: filters/caption-style.lua
+          at: post-finalize
       template-partials:
         - partials/title-metadata.html
       include-in-header:
         - headers/mathjax-stix2.html
     typst:
+      # Print-quality raster resolution when a raster device (e.g. ragg_png) is used
+      fig-dpi: 300
       mainfont: "New Computer Modern"
       mathfont: "New Computer Modern Math"
+      line-numbers: false
+      line-number-step: 1
+      line-number-scope: document
       template-partials:
         - partials/typst-template.typ
         - partials/typst-show.typ

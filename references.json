@@ -1,24 +1,29 @@
 [
     {
-        "id": "example2026",
+        "id": "london2024",
         "type": "article-journal",
-        "title": "Example citation for jml-preprint template",
+        "title": "Trends in harbor seal abundance across Alaska ecosystems",
         "author": [
             {
                 "family": "London",
                 "given": "Josh M."
+            },
+            {
+                "family": "McClintock",
+                "given": "Brett T."
             }
         ],
         "issued": {
             "date-parts": [
                 [
-                    2026
+                    2024
                 ]
             ]
         },
-        "container-title": "Journal of Example Marine Science",
-        "volume": "1",
-        "issue": "1",
-        "page": "1-10"
+        "container-title": "Marine Mammal Science",
+        "volume": "40",
+        "issue": "2",
+        "page": "101-118",
+        "DOI": "10.1111/mms.00000"
     }
 ]

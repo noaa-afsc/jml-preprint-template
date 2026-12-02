@@ -1,5 +1,6 @@
 ---
-title: "Scientific Report Title"
+title: "Example Scientific Preprint Document"
+subtitle: "Demonstration document for the jml-preprint Quarto Extension"
 date: today
 author:
   - name:
@@ -11,6 +12,21 @@ author:
       corresponding: true
     affiliations:
       - ref: afsc
+  - name:
+      given: Alex R.
+      family: Researcher
+    email: alex.researcher@example.org
+    orcid: 0000-0001-2345-6789
+    attributes:
+      corresponding: false
+    affiliations:
+      - ref: afsc
+  - name:
+      given: Sam K.
+      family: Collaborator
+    email: sam.collaborator@example.org
+    affiliations:
+      - ref: partner
 affiliations:
   - id: afsc
     name: NOAA Fisheries
@@ -21,14 +37,20 @@ affiliations:
     region: Washington
     country: United States
     postal-code: 98115
+  - id: partner
+    name: Cooperative Institute for Climate, Ocean, and Ecosystem Studies
+    city: Seattle
+    region: Washington
 bibliography: references.json
+color-captions: false
 format:
   jml-preprint-html: default
-  jml-preprint-typst: default
+  jml-preprint-typst:
+    line-numbers: true
 ---
 
 ```{r}
-#| label: setup-config
+#| label: setup
 #| include: false
 
 library(ggplot2)
@@ -43,57 +65,210 @@ setup_preprint_ggplot()
 
 ## Introduction
 
-Replace this starter text with your scientific introduction and citations [@example2026]. Inline math such as $\lambda = \exp(r)$ and display equations render with STIX2 in HTML and New Computer Modern Math in Typst.
+This example verifies the `jml-preprint` Quarto extension across HTML (`jml-preprint-html`) and Typst (`jml-preprint-typst`) outputs. Body copy uses STIX Two Text in HTML and New Computer Modern in Typst, paired with Source Sans 3 for headings, captions, and tables [@london2024].[^font-note] Links such as [Quarto](https://quarto.org) use the brand link color.
 
-## Methods
+[^font-note]: Body footnotes verify bottom-of-page placement in Typst (with standard footnote-entry layout rather than body-paragraph indentation) and numbered footnote blocks in HTML, remaining visually distinct from the corresponding-author dagger in the title block.
 
-Describe study design, data sources, and statistical formulation:
+Pairing STIX Two with Source Sans 3 balances accessibility, extended-reading legibility, and established academic publishing conventions. Developed by the Scientific and Technical Information Exchange consortium, STIX Two delivers familiar scholarly serif proportions alongside matching mathematical notation, keeping inline formulas and body prose visually cohesive on screen. Source Sans 3 complements it with open counters, generous spacing, unambiguous character shapes, and tabular numerals, ensuring that headings, figure labels, captions, and dense numerical tables remain clear and accessible across display sizes.
+
+Subsequent paragraphs under a heading carry a `1.5em` first-line indent in both HTML and Typst outputs, while the opening paragraph immediately following a heading remains flush left. Maintaining traditional manuscript indentation makes multi-paragraph prose easier to scan during peer review and internal technical editing without adding excessive vertical whitespace.
+
+### Mathematical Notation
+
+Inline equations such as $N_t = N_0 \exp(r t)$ and numbered display equations such as @eq-negbin verify STIX2 MathJax rendering in HTML and New Computer Modern Math in Typst:
 
 $$
-y_i \sim \text{Normal}(\mu_i, \sigma^2)
-$$
+y_i \sim \text{NegativeBinomial}(\mu_i, \theta), \quad \log(\mu_i) = \beta_0 + \beta_1 x_i + u_{s(i)}
+$$ {#eq-negbin}
+
+Key verification points:
+
+- Inline author list with Oxford comma, ORCID icons (HTML), and superscript affiliation indices.
+- Stacked affiliations including department and group metadata.
+- Non-first corresponding authors without leading commas.
+- First-line paragraph indentation (`1.5em`) for consecutive paragraphs after the first paragraph under a heading.
+- Numbered display equations with in-text cross-references (`@eq-negbin`).
+- Numbered body footnotes with bottom-of-page layout in Typst and standard footnote blocks in HTML.
+- Consistent caption typography (`#254E70`, Source Sans 3) and `2em` float spacing.
 
 ## Results
 
-Reference figures (@fig-example) and tables (@tbl-example) using standard Quarto cross-references.
+See @fig-trend and @tbl-summary for float spacing and caption alignment verification. This opening paragraph under the Results heading remains flush left to anchor the start of the section.
+
+A second paragraph before the first figure verifies that multi-paragraph sections indent cleanly ahead of code-generated floats. The simulated abundance trajectory spans 2010 through 2025 with modest annual growth and observation noise, illustrating typical time-series presentation in marine mammal status reports.
 
 ```{r}
-#| label: fig-example
-#| fig-cap: "Example figure using Source Sans 3 typography and the shared ggplot2 theme."
+#| label: fig-trend
+#| fig-cap: "Simulated abundance index over time demonstrating Source Sans 3 plot typography, bottom caption styling, and 2em trailing spacing."
 #| fig-width: 6.5
 #| fig-height: 3.5
 
-set.seed(7319)
-example_df <- data.frame(
-  year = 2016:2025,
-  value = round(100 + cumsum(rnorm(10, mean = 2, sd = 5)), 1)
+set.seed(4817)
+trend_df <- data.frame(
+  year = 2010:2025,
+  index = round(1000 * exp(0.03 * (0:15) + rnorm(16, 0, 0.06)))
 )
 
-ggplot(example_df, aes(x = year, y = value)) +
+ggplot(trend_df, aes(x = year, y = index)) +
   geom_line(color = "#1C2D42", linewidth = 0.9) +
   geom_point(color = "#005EA8", size = 2) +
   labs(
-    title = "Example Time Series",
+    title = "Simulated Population Index",
     x = "Year",
-    y = "Index"
+    y = "Estimated abundance"
   )
 ```
 
-```{r}
-#| label: tbl-example
-#| tbl-cap: "Example summary table styled with `style_preprint_gt()`."
+Following paragraph text should maintain comfortable vertical clearance below the figure caption in both HTML and Typst outputs, with first-line indentation preserved after the float.
 
-summary_tbl <- data.frame(
-  Metric = c("Start year", "End year", "Mean index"),
-  Value = c(
-    format_year(min(example_df$year)),
-    format_year(max(example_df$year)),
-    sprintf("%.1f", mean(example_df$value))
-  )
+A subsequent paragraph after the figure continues standard first-line indentation, providing clear visual separation between consecutive narrative paragraphs before the summary table below.
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Simulated regional survey summary verifying left-aligned top table captions, tabular numerals in Source Sans 3, and 2em leading spacing. Values intentionally contrast narrow (1) and wide (0, 8) digits across rows to test vertical alignment of place values, separators, and decimal points."
+
+summary_df <- data.frame(
+  Region = c(
+    "Western Aleutians",
+    "Central Aleutians",
+    "Eastern Aleutians",
+    "Bristol Bay",
+    "Kodiak Archipelago",
+    "Cook Inlet",
+    "Prince William Sound",
+    "Southeast Alaska"
+  ),
+  Sites = c(11, 88, 114, 28, 181, 40, 111, 208),
+  Estimate = c(1118, 8804, 11112, 8086, 18840, 1141, 11810, 28088),
+  SE = c(124, 775, 1122, 874, 1678, 130, 1158, 2840),
+  Density = c(1.11, 8.84, 10.18, 4.80, 11.14, 0.88, 6.11, 18.08),
+  Trend = c(-1.11, 0.88, 1.14, -0.08, 2.80, -1.84, 0.11, 1.08)
+)
+summary_df$CV <- summary_df$SE / summary_df$Estimate
+summary_df <- summary_df[, c(
+  "Region",
+  "Sites",
+  "Estimate",
+  "SE",
+  "CV",
+  "Density",
+  "Trend"
+)]
+
+gt(summary_df) |>
+  cols_label(
+    Sites = "Sites",
+    Estimate = "Estimate",
+    SE = "SE",
+    CV = "CV",
+    Density = "Density (km²)",
+    Trend = "Trend (%/yr)"
+  ) |>
+  fmt_integer(columns = c(Sites, Estimate, SE)) |>
+  fmt_number(columns = CV, decimals = 3) |>
+  fmt_number(columns = Density, decimals = 2) |>
+  fmt_number(
+    columns = Trend,
+    decimals = 2,
+    force_sign = TRUE,
+    pattern = "{x}%"
+  ) |>
+  theme_preprint_gt()
+```
+
+Scientific tables such as @tbl-summary benefit substantially from typefaces that provide native tabular numerals (`tnum`). Unlike proportional numerals—where narrow digits such as `1` occupy less horizontal space than wider digits such as `0` or `8`—tabular numerals assign every digit an identical advance width. This fixed width keeps place values, thousands separators, decimal points, and percentage signs vertically aligned down each column, allowing readers to compare magnitudes, standard errors, and signed trends across rows without visual drift.
+
+Because many otherwise legible sans-serif fonts omit OpenType tabular-figure support or default to proportional figures, `jml-preprint` pairs Source Sans 3 with explicit tabular-numeral rules in both outputs (`font-variant-numeric: tabular-nums` in HTML and `number-width: "tabular"` in Typst).
+
+To verify styling parity beyond `gt`, @tbl-kable renders a companion parameter summary with `knitr::kable()`, confirming consistent booktabs horizontal rules, Source Sans 3 tabular numerals, header styling, and optical font sizing across table frameworks.
+
+```{r}
+#| label: tbl-kable
+#| tbl-cap: "Simulated model parameter summary rendered with `knitr::kable()` to verify visual parity with `gt` tables across HTML and Typst outputs."
+
+kable_df <- data.frame(
+  Parameter = c(
+    "Intercept (β₀)",
+    "Sea-ice anomaly (β₁)",
+    "Survey effort (β₂)",
+    "Haulout substrate (β₃)",
+    "Overdispersion (θ)",
+    "Spatial SD (σᵤ)"
+  ),
+  Estimate = c("8.084", "−1.112", "0.118", "1.808", "11.140", "0.488"),
+  SE = c("0.114", "0.088", "0.011", "0.280", "1.810", "0.084"),
+  `Lower 95%` = c("7.861", "−1.284", "0.096", "1.259", "7.592", "0.323"),
+  `Upper 95%` = c("8.307", "−0.940", "0.140", "2.357", "14.688", "0.653"),
+  `R-hat` = c("1.001", "1.000", "1.002", "1.001", "1.008", "1.000"),
+  check.names = FALSE
 )
 
-gt(summary_tbl) |>
-  style_preprint_gt()
+knitr::kable(
+  kable_df,
+  align = c("l", "r", "r", "r", "r", "r")
+)
+```
+
+This concluding indented paragraph confirms consistent multi-paragraph rhythm after `knitr::kable()` floats at the close of the Results section, while the reference list below remains unindented in standard bibliography format.
+
+### Template R Styling Helpers (`R/theme.R`)
+
+Because Quarto extensions cannot inject R execution setup directly into a `knitr` session, shared runtime styling lives in `R/theme.R` and is sourced in the document `setup` chunk via `here::here("R", "theme.R")`. Calling `setup_preprint_knitr()` configures the `ragg_png` graphics device and attaches an inline numeric hook that inserts thousands separators automatically—for example, the simulated survey totals `r sum(summary_df$Estimate)` individuals across `r sum(summary_df$Sites)` sites. To keep calendar years free of commas under that hook, wrap scalar years in `format_year()`, which formats the simulated time series span cleanly as `r format_year(min(trend_df$year))`--`r format_year(max(trend_df$year))`.
+
+Likewise, `setup_preprint_ggplot()` applies the `Source Sans 3` theme and text-geom defaults used in @fig-trend, while `theme_preprint_gt()` encapsulates the booktabs rules and `#254E70` accent styling used in @tbl-summary. Beyond basic tables, `theme_preprint_gt()` also styles column spanners and row groups, as demonstrated in @tbl-gt-grouped.
+
+```{r}
+#| label: tbl-gt-grouped
+#| tbl-cap: "Regional survey summary grouped by sub-basin with column spanners, demonstrating `theme_preprint_gt()` from `R/theme.R` across column labels, spanners, and row groups."
+
+grouped_df <- summary_df
+grouped_df$Subbasin <- c(
+  "Aleutian Islands",
+  "Aleutian Islands",
+  "Aleutian Islands",
+  "Bering Sea & Gulf of Alaska",
+  "Bering Sea & Gulf of Alaska",
+  "Bering Sea & Gulf of Alaska",
+  "Bering Sea & Gulf of Alaska",
+  "Bering Sea & Gulf of Alaska"
+)
+
+gt(grouped_df, groupname_col = "Subbasin") |>
+  tab_spanner(
+    label = "Abundance",
+    columns = c(Estimate, SE, CV)
+  ) |>
+  tab_spanner(
+    label = "Status",
+    columns = c(Density, Trend)
+  ) |>
+  cols_label(
+    Sites = "Sites",
+    Estimate = "Estimate",
+    SE = "SE",
+    CV = "CV",
+    Density = "Density (km²)",
+    Trend = "Trend (%/yr)"
+  ) |>
+  cols_width(
+    Region ~ pct(27),
+    Sites ~ pct(9),
+    Estimate ~ pct(12),
+    SE ~ pct(9),
+    CV ~ pct(9),
+    Density ~ pct(17),
+    Trend ~ pct(17)
+  ) |>
+  fmt_integer(columns = c(Sites, Estimate, SE)) |>
+  fmt_number(columns = CV, decimals = 3) |>
+  fmt_number(columns = Density, decimals = 2) |>
+  fmt_number(
+    columns = Trend,
+    decimals = 2,
+    force_sign = TRUE,
+    pattern = "{x}%"
+  ) |>
+  theme_preprint_gt()
 ```
 
 ## References

@@ -1,0 +1,230 @@
+/*-- scss:defaults --*/
+
+$font-size-root: 18.5px;
+$h1-font-size: 1.75rem;
+$h2-font-size: 1.35rem;
+$h3-font-size: 1.125rem;
+$h4-font-size: 1rem;
+$h5-font-size: 0.95rem;
+$h6-font-size: 0.9rem;
+
+/*-- scss:rules --*/
+
+/* Document title and subtitle optical adjustments */
+#title-block-header .quarto-title h1.title {
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+
+#title-block-header .quarto-title p.subtitle {
+  font-family: $headings-font-family;
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--brand-muted, #595959);
+  margin-top: 0.35rem;
+}
+
+/* Override Quarto's default 2-column grid on the title-meta block.
+   Must match the theme's selector specificity
+   (#title-block-header.quarto-title-block.default .quarto-title-meta). */
+#title-block-header.quarto-title-block.default .quarto-title-meta {
+  display: block;
+  border-top: 1px solid #dee2e6;
+  border-bottom: 1px solid #dee2e6;
+  padding: 0.75rem 0;
+  margin-bottom: 2rem;
+}
+
+/* Inline author list */
+.custom-author-row {
+  font-size: 1.15rem;
+  font-weight: 500;
+  margin-bottom: 0.75rem;
+  color: var(--brand-body-text, #212121);
+}
+
+.author-indices sup {
+  color: var(--brand-muted, #595959);
+  font-weight: 400;
+  padding-left: 1px;
+}
+
+/* Stacked affiliations list */
+.custom-affiliation-list {
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+  font-size: 0.85rem;
+  color: var(--brand-muted, #595959);
+}
+
+.affiliation-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  margin-bottom: 0.25rem;
+}
+
+.affiliation-number {
+  flex: 0 0 auto;
+}
+
+.affiliation-number sup {
+  font-weight: bold;
+  color: var(--brand-link, #005EA8);
+}
+
+/* ORCID badge after author names */
+.orcid-icon {
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: baseline;
+  margin-left: 0.2em;
+}
+
+/* Asterisk marking corresponding authors */
+.corresponding-marker {
+  color: var(--brand-muted, #595959);
+  padding-left: 1px;
+}
+
+/* Footnote-style corresponding author line */
+.corresponding-note {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--brand-muted, #595959);
+}
+
+.corresponding-note:not(:has(.corr-email)) {
+  display: none;
+}
+
+.corresponding-note a {
+  color: inherit;
+}
+
+/* Insert ", " between corresponding emails without a template-side
+   trailing separator */
+.corr-email+.corr-email::before {
+  content: ", ";
+}
+
+/* Right-aligned render date at the bottom of the author block */
+.render-date {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  text-align: right;
+  color: var(--brand-muted, #595959);
+}
+
+/* Figure/table captions: matches the Typst template's caption styling
+   using brand palette caption color and heading font family */
+.quarto-float-caption,
+figcaption,
+caption {
+  color: var(--brand-caption, #254E70);
+  font-family: $headings-font-family;
+  font-size: 0.9rem;
+}
+
+.jml-caption-label {
+  color: var(--brand-caption, #254E70);
+  font-weight: 700;
+}
+
+/* Hybrid caption mode (`color-captions: false`): muted color for caption
+   prose while preserving the bold brand-colored label prefix */
+.quarto-float-caption.jml-caption-hybrid,
+figcaption.jml-caption-hybrid,
+caption.jml-caption-hybrid {
+  color: var(--brand-muted, #595959);
+}
+
+/* Quarto centers HTML table captions by default; keep them left-aligned
+   without changing the alignment of figure captions. */
+figure.quarto-float-tbl>figcaption.quarto-float-caption {
+  text-align: left !important;
+}
+
+/* Mirrors the Typst template's spacing around the whole figure/table:
+   2em after bottom-captioned figures and 2em before top-captioned tables.
+   Applying spacing to the float avoids margin collapsing inside <figure>. */
+figure.quarto-float-fig {
+  margin-bottom: 2em;
+}
+
+figure:has(.quarto-float-caption-top) {
+  margin-top: 2em;
+}
+
+/* Remove Quarto's default horizontal rule under level-2 headings
+   to match the Typst template, and apply scholarly heading spacing. */
+h2,
+.h2 {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+#quarto-document-content h2,
+#quarto-document-content .h2 {
+  margin-top: 1.8em;
+  margin-bottom: 0.5em;
+}
+
+#quarto-document-content h3,
+#quarto-document-content .h3 {
+  margin-top: 1.4em;
+  margin-bottom: 0.4em;
+}
+
+#quarto-document-content h4,
+#quarto-document-content .h4 {
+  font-weight: 500;
+  font-style: italic;
+  margin-top: 1.2em;
+  margin-bottom: 0.35em;
+}
+
+/* Match monospace x-height to STIX Two Text body copy (mirroring Typst's 0.8em
+   raw text scaling); `pre code` keeps higher-specificity `font-size: inherit`. */
+code {
+  font-size: 0.8em;
+}
+
+/* Indent body paragraphs following another paragraph, figure, or table, while
+   keeping the first paragraph after headings, display equations, and lists
+   flush left (matching Typst's paragraph indentation rules). */
+:is(#quarto-document-content, #quarto-document-content section)> :is(p:not(:has(.math.display)), figure, table, .quarto-float, .quarto-figure, .cell:has(figure, table))+p:not(:has(.math.display)) {
+  text-indent: 1.5em;
+}
+
+/* Suppress Bootstrap zebra striping and unify font size across gt and non-gt tables */
+table.table {
+  font-size: 0.85rem;
+  --bs-table-striped-bg: transparent;
+  --bs-table-bg: transparent;
+}
+
+/* Booktabs-style three-line tables for non-gt tables (kable, Markdown pipe tables) */
+table.table:not(.gt_table) {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.5px solid var(--brand-heading, #1C2D42);
+  border-bottom: 1.5px solid var(--brand-heading, #1C2D42);
+}
+
+table.table:not(.gt_table)>thead>tr>th {
+  color: var(--brand-caption, #254E70);
+  font-weight: bold;
+  border-top: none;
+  border-bottom: 1px solid var(--brand-muted, #595959);
+  padding: 6px 5px;
+  vertical-align: bottom;
+}
+
+table.table:not(.gt_table)>tbody>tr>td {
+  border-top: none;
+  border-bottom: none;
+  padding: 4.5px 5px;
+}

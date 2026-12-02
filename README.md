@@ -8,7 +8,7 @@ GitHub template repository for scientific Quarto documents styled with the `jml-
 - **Managed in this template repository**:
   - `_quarto.yml` (`project: { type: default }`, required to activate the extension's `brand.yml`)
   - `report.qmd` (starter manuscript front matter and NOAA AFSC MML affiliation template)
-  - `R/theme.R` (`knitr` `ragg_png` + inline comma hook, `ggplot2` `Source Sans 3` theme, `gt` styling helper, `format_year()`)
+  - `R/theme.R` (`knitr` `ragg_png` + inline comma hook, `ggplot2` `Source Sans 3` theme, `theme_preprint_gt()` table helper, `format_year()`)
   - `references.json` and `.gitignore`
 
 ## Starting a New Project

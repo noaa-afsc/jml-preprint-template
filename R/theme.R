@@ -79,23 +79,49 @@ setup_preprint_ggplot <- function(
   invisible(TRUE)
 }
 
-#' Apply consistent brand typography and accent styling to a gt table
+#' Apply booktabs-style brand typography and accent styling to a gt table
 #'
 #' @param gt_tbl A `gt_tbl` object created by `gt::gt()`.
 #' @param accent_color Hex color for column labels, spanners, and row groups.
+#' @param border_color Hex color for top and bottom booktabs rules.
+#' @param rule_color Hex color for the midrule below column labels.
 #' @param font_family Font family matching `brand.yml` table typography.
-#' @param table_width Optional table width (e.g., `gt::px(750)` or `gt::pct(100)`).
-style_preprint_gt <- function(
+#' @param font_size Table font size (e.g., `gt::pct(85)`).
+#' @param table_width Table width (e.g., `gt::pct(100)` or `gt::px(750)`).
+theme_preprint_gt <- function(
   gt_tbl,
   accent_color = "#254E70",
+  border_color = "#1C2D42",
+  rule_color = "#595959",
   font_family = "Source Sans 3",
+  font_size = gt::pct(85),
   table_width = gt::pct(100)
 ) {
   gt_tbl |>
     gt::tab_options(
+      table.font.names = font_family,
+      table.font.size = font_size,
       table.width = table_width,
-      table.font.size = gt::pct(100),
-      table.font.names = font_family
+      table.border.top.style = "solid",
+      table.border.top.width = gt::px(1.5),
+      table.border.top.color = border_color,
+      table.border.bottom.style = "solid",
+      table.border.bottom.width = gt::px(1.5),
+      table.border.bottom.color = border_color,
+      column_labels.border.top.style = "solid",
+      column_labels.border.top.width = gt::px(1.5),
+      column_labels.border.top.color = border_color,
+      column_labels.border.bottom.style = "solid",
+      column_labels.border.bottom.width = gt::px(1),
+      column_labels.border.bottom.color = rule_color,
+      table_body.border.top.style = "none",
+      table_body.border.bottom.style = "solid",
+      table_body.border.bottom.width = gt::px(1.5),
+      table_body.border.bottom.color = border_color,
+      table_body.hlines.style = "none",
+      column_labels.padding = gt::px(6),
+      data_row.padding = gt::px(4.5),
+      column_labels.font.weight = "bold"
     ) |>
     gt::tab_style(
       style = gt::cell_text(color = accent_color),
