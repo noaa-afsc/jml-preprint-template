@@ -69,7 +69,7 @@ This example verifies the `jml-preprint` Quarto extension across HTML (`jml-prep
 
 [^font-note]: Body footnotes verify bottom-of-page placement in Typst (with standard footnote-entry layout rather than body-paragraph indentation) and numbered footnote blocks in HTML, remaining visually distinct from the corresponding-author dagger in the title block.
 
-Pairing STIX Two with Source Sans 3 balances accessibility, extended-reading legibility, and established academic publishing conventions. Developed by the Scientific and Technical Information Exchange consortium, STIX Two delivers familiar scholarly serif proportions alongside matching mathematical notation, keeping inline formulas and body prose visually cohesive on screen. Source Sans 3 complements it with open counters, generous spacing, unambiguous character shapes, and tabular numerals, ensuring that headings, figure labels, captions, and dense numerical tables remain clear and accessible across display sizes.
+Pairing STIX Two (HTML) with Source Sans 3 (HTML and Typst) balances accessibility, extended-reading legibility, and established academic publishing conventions. Developed by the Scientific and Technical Information Exchange consortium, STIX Two delivers familiar scholarly serif proportions alongside matching mathematical notation, keeping inline formulas and body prose visually cohesive on screen. New Computer Modern and New Computer Modern Math are used within Typst output because they are included with Typst no external dependicies or font downloads are required. Source Sans 3 complements STIX2/New Computer Modern with open counters, generous spacing, unambiguous character shapes, and tabular numerals, ensuring that headings, figure labels, captions, and dense numerical tables remain clear and accessible across display sizes.
 
 Subsequent paragraphs under a heading carry a `1.5em` first-line indent in both HTML and Typst outputs, while the opening paragraph immediately following a heading remains flush left. Maintaining traditional manuscript indentation makes multi-paragraph prose easier to scan during peer review and internal technical editing without adding excessive vertical whitespace.
 
@@ -90,6 +90,7 @@ Key verification points:
 - Numbered display equations with in-text cross-references (`@eq-negbin`).
 - Numbered body footnotes with bottom-of-page layout in Typst and standard footnote blocks in HTML.
 - Consistent caption typography (`#254E70`, Source Sans 3) and `2em` float spacing.
+- Captions can be optionally set to the specified brand muted color.
 
 ## Results
 
