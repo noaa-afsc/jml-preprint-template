@@ -219,7 +219,7 @@
 
         #if abstract != none {
           block(width: 100%, above: 1.25em, below: 0em)[
-            #block(above: 0em, below: 0.4em)[
+            #block(above: 0em, below: 0.9em)[
               #text(
                 size: fontsize * 0.95,
                 weight: 600,
