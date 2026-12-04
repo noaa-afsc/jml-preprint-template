@@ -18,9 +18,9 @@ GitHub template repository for accessible scientific Quarto documents styled wit
 
 - **Quarto `>= 1.11.0`** (includes Typst `>= 0.15.1`, multi-standard PDF/UA-1 + PDF/A-2a support, diagram `fig-alt`, two-tone focus rings, and `axe-core` integration)
 - **Fonts**:
-  - **HTML**: Loads `STIX Two Text` and `Source Sans 3` automatically from Google Fonts.
-  - **Typst**: Uses `New Computer Modern` and `New Computer Modern Math` (bundled with Typst); install `Source Sans 3` locally for headings, captions, and tables.
-  - **R plots (`ragg_png`)**: Requires `Source Sans 3` installed locally.
+  - **HTML**: Loads `STIX Two Text` and `Source Sans 3` automatically from Google Fonts via `brand.yml`.
+  - **Typst**: Uses `New Computer Modern` and `New Computer Modern Math` (bundled with Typst) and downloads `Source Sans 3` automatically from Google Fonts via `brand.yml` (cached under `.quarto/typst/fonts/`). Installing `Source Sans 3` locally is still recommended for full italic weights (e.g., `MediumItalic` headings and `BoldItalic` `gt` row groups), extended glyphs (such as Greek symbols and subscripts in tables), and offline renders.
+  - **R plots (`ragg_png`)**: Requires `Source Sans 3` installed locally (system fonts only; does not read Quarto's Typst font cache).
 
 ## Starting a New Project
 
