@@ -48,8 +48,11 @@ jobs:
           RENV_CONFIG_AUTOLOADER_ENABLED: "false"
         run: |
           Rscript --vanilla -e '
+            repos <- Sys.getenv("RSPM", unset = "https://packagemanager.posit.co/cran/latest")
+            if (!nzchar(repos)) repos <- "https://packagemanager.posit.co/cran/latest"
+            options(repos = c(CRAN = repos))
             if (!requireNamespace("pak", quietly = TRUE)) {
-              install.packages("pak")
+              install.packages("pak", repos = repos)
             }
             sr <- pak::pkg_sysreqs("local::.")
             cmds <- c(sr$pre_install, sr$install_scripts, sr$post_install)
