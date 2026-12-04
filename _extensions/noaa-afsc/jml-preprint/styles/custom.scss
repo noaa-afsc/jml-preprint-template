@@ -8,6 +8,12 @@ $h4-font-size: 1rem;
 $h5-font-size: 0.95rem;
 $h6-font-size: 0.9rem;
 
+/* Quarto 1.11 two-tone keyboard focus ring (WCAG 2.4.7 / 2.4.11) */
+$focus-ring-outer-color: #1C2D42 !default;
+$focus-ring-inner-color: #ffffff !default;
+$focus-ring-outline-width: 2px !default;
+$focus-ring-outline-offset: 2px !default;
+
 /*-- scss:rules --*/
 
 /* Document title and subtitle optical adjustments */
@@ -36,6 +42,11 @@ $h6-font-size: 0.9rem;
   margin-bottom: 2rem;
 }
 
+#title-block-header.quarto-title-block.default .quarto-title-meta:has(+ .abstract),
+#title-block-header.quarto-title-block.default .quarto-title-meta:has(+ .keywords) {
+  margin-bottom: 1.25rem;
+}
+
 /* Inline author list */
 .custom-author-row {
   font-size: 1.15rem;
@@ -52,6 +63,8 @@ $h6-font-size: 0.9rem;
 
 /* Stacked affiliations list */
 .custom-affiliation-list {
+  list-style: none;
+  padding-left: 0;
   margin-top: 1rem;
   margin-bottom: 2rem;
   font-size: 0.85rem;
@@ -75,14 +88,22 @@ $h6-font-size: 0.9rem;
 }
 
 /* ORCID badge after author names */
+.orcid-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 2px;
+  vertical-align: baseline;
+  margin-left: 0.12em;
+  text-decoration: none;
+}
+
 .orcid-icon {
   width: 0.85em;
   height: 0.85em;
-  vertical-align: baseline;
-  margin-left: 0.2em;
 }
 
-/* Asterisk marking corresponding authors */
+/* Dagger marking corresponding authors */
 .corresponding-marker {
   color: var(--brand-muted, #595959);
   padding-left: 1px;
@@ -100,8 +121,11 @@ $h6-font-size: 0.9rem;
   display: none;
 }
 
-.corresponding-note a {
+#title-block-header.quarto-title-block.default .corresponding-note a {
   color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 0.08em;
 }
 
 /* Insert ", " between corresponding emails without a template-side
@@ -116,6 +140,57 @@ $h6-font-size: 0.9rem;
   font-size: 0.9rem;
   text-align: right;
   color: var(--brand-muted, #595959);
+}
+
+/* Abstract and keywords blocks (title-metadata parity with Typst; matches
+   Quarto's #title-block-header.quarto-title-block.default selector specificity) */
+#title-block-header.quarto-title-block.default .abstract {
+  margin-top: 0;
+  margin-bottom: 0.85rem;
+}
+
+#title-block-header.quarto-title-block.default .abstract:last-child {
+  margin-bottom: 2rem;
+}
+
+#title-block-header.quarto-title-block.default .abstract .block-title {
+  font-family: $headings-font-family;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--brand-heading, #1C2D42);
+  opacity: 1;
+  text-transform: none;
+  margin-top: 0;
+  margin-bottom: 0.35rem;
+}
+
+#title-block-header.quarto-title-block.default .abstract>p {
+  font-size: 0.92rem;
+}
+
+#title-block-header.quarto-title-block.default .keywords {
+  margin-top: 0;
+  margin-bottom: 2rem;
+  font-size: 0.88rem;
+  color: var(--brand-muted, #595959);
+}
+
+#title-block-header.quarto-title-block.default .keywords>p {
+  font-size: inherit;
+  margin-bottom: 0;
+}
+
+#title-block-header.quarto-title-block.default .keywords .keywords-label {
+  font-family: $headings-font-family;
+  font-weight: 600;
+  color: var(--brand-heading, #1C2D42);
+  margin-right: 0.25em;
+}
+
+/* Crisp link underline for WCAG 1.4.1 non-color distinction in body prose */
+#quarto-document-content a:not(.anchorjs-link):not(.orcid-link):not(.footnote-ref):not(.footnote-back) {
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 0.08em;
 }
 
 /* Figure/table captions: matches the Typst template's caption styling
@@ -227,4 +302,30 @@ table.table:not(.gt_table)>tbody>tr>td {
   border-top: none;
   border-bottom: none;
   padding: 4.5px 5px;
+}
+
+/* Delegate horizontal scrolling of gt tables to Quarto's keyboard-accessible
+   `.cell-output-display` wrapper (managed by Quarto 1.11 scrollable-regions.js)
+   so mobile reflow at 320px satisfies WCAG 2.1.1 without an unfocusable inner
+   scroll container. */
+.cell-output-display>div:has(> .gt_table) {
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+}
+
+/* Preserve structural borders in Windows High Contrast / forced-colors mode */
+@media (forced-colors: active) {
+  #title-block-header.quarto-title-block.default .quarto-title-meta {
+    border-top: 1px solid CanvasText;
+    border-bottom: 1px solid CanvasText;
+  }
+
+  table.table:not(.gt_table) {
+    border-top: 1.5px solid CanvasText;
+    border-bottom: 1.5px solid CanvasText;
+  }
+
+  table.table:not(.gt_table)>thead>tr>th {
+    border-bottom: 1px solid CanvasText;
+  }
 }

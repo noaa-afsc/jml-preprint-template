@@ -9,37 +9,43 @@
     $if(by-author)$
     <div class="custom-author-row"><!--
      -->$for(by-author/allbutlast)$<span class="author-item"><span class="author-name">$it.name.literal$</span><!--
-     -->$if(it.affiliations)$<span
-                class="author-indices"><sup>$for(it.affiliations)$$it.number$$sep$,$endfor$</sup></span>$endif$<!--
+     -->$if(it.affiliations)$<span class="author-indices"><span class="visually-hidden"> (affiliation
+                </span><sup>$for(it.affiliations)$$it.number$$sep$,$endfor$</sup><span
+                    class="visually-hidden">)</span></span>$endif$<!--
      -->$if(it.orcid)$<a class="orcid-link" href="https://orcid.org/$it.orcid$" title="ORCID: $it.orcid$"
-                target="_blank" rel="noopener"><svg class="orcid-icon" viewBox="0 0 256 256"
-                    xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                aria-label="ORCID profile for $it.name.literal$ (opens in new tab)" target="_blank"
+                rel="noopener noreferrer"><svg class="orcid-icon" viewBox="0 0 256 256"
+                    xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                     <circle cx="128" cy="128" r="128" fill="#a6ce39" />
                     <path fill="#fff"
                         d="M86.3 186.2H70.9V79.8h15.4v106.4zM78.6 73.1c-5.5 0-10-4.5-10-10s4.5-10 10-10 10 4.5 10 10-4.5 10-10 10zM108.9 79.8h39.4c38.3 0 55.3 27.6 55.3 53.2 0 26.8-20.6 53.2-56.7 53.2h-38V79.8zm15.4 15.4v75.6h23.1c30.5 0 40.9-21.4 40.9-37.8 0-20.9-14.8-37.8-39.6-37.8h-24.4z" />
                 </svg></a>$endif$<!--
-     -->$if(it.attributes.corresponding)$<span class="corresponding-marker">*</span>$endif$</span>$sep$, $endfor$<!--
+     -->$if(it.attributes.corresponding)$<span class="corresponding-marker" aria-hidden="true"><sup>†</sup></span><span
+                class="visually-hidden"> (corresponding author)</span>$endif$</span>$sep$, $endfor$<!--
      -->$if(by-author/allbutlast)$$if(by-author/allbutlast/allbutlast)$,$endif$ and $endif$<!--
      -->$for(by-author/last)$<span class="author-item"><span class="author-name">$it.name.literal$</span><!--
-     -->$if(it.affiliations)$<span
-                class="author-indices"><sup>$for(it.affiliations)$$it.number$$sep$,$endfor$</sup></span>$endif$<!--
+     -->$if(it.affiliations)$<span class="author-indices"><span class="visually-hidden"> (affiliation
+                </span><sup>$for(it.affiliations)$$it.number$$sep$,$endfor$</sup><span
+                    class="visually-hidden">)</span></span>$endif$<!--
      -->$if(it.orcid)$<a class="orcid-link" href="https://orcid.org/$it.orcid$" title="ORCID: $it.orcid$"
-                target="_blank" rel="noopener"><svg class="orcid-icon" viewBox="0 0 256 256"
-                    xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                aria-label="ORCID profile for $it.name.literal$ (opens in new tab)" target="_blank"
+                rel="noopener noreferrer"><svg class="orcid-icon" viewBox="0 0 256 256"
+                    xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                     <circle cx="128" cy="128" r="128" fill="#a6ce39" />
                     <path fill="#fff"
                         d="M86.3 186.2H70.9V79.8h15.4v106.4zM78.6 73.1c-5.5 0-10-4.5-10-10s4.5-10 10-10 10 4.5 10 10-4.5 10-10 10zM108.9 79.8h39.4c38.3 0 55.3 27.6 55.3 53.2 0 26.8-20.6 53.2-56.7 53.2h-38V79.8zm15.4 15.4v75.6h23.1c30.5 0 40.9-21.4 40.9-37.8 0-20.9-14.8-37.8-39.6-37.8h-24.4z" />
                 </svg></a>$endif$<!--
-     -->$if(it.attributes.corresponding)$<span class="corresponding-marker">*</span>$endif$</span>$endfor$<!--
+     -->$if(it.attributes.corresponding)$<span class="corresponding-marker" aria-hidden="true"><sup>†</sup></span><span
+                class="visually-hidden"> (corresponding author)</span>$endif$</span>$endfor$<!--
  --></div>
     $endif$
 
     <!-- PART 2: Consolidated Mapped Affiliation Block -->
     $if(by-affiliation)$
-    <div class="custom-affiliation-list">
+    <ol class="custom-affiliation-list" aria-label="Author affiliations">
         $for(by-affiliation)$
-        <div class="affiliation-item">
-            <span class="affiliation-number"><sup>$it.number$</sup></span>
+        <li class="affiliation-item" id="affiliation-$it.number$">
+            <span class="affiliation-number" aria-hidden="true"><sup>$it.number$</sup></span>
             <span class="affiliation-details"><!--
              -->$if(it.department)$$it.department$, $endif$<!--
              -->$if(it.group)$$it.group$, $endif$<!--
@@ -50,9 +56,9 @@
              -->$if(it.postal-code)$ $it.postal-code$$endif$<!--
              -->$if(it.country)$, $it.country$$endif$<!--
          --></span>
-        </div>
+        </li>
         $endfor$
-    </div>
+    </ol>
     $endif$
 
     <!-- PART 3: Corresponding Author Footnote.
@@ -60,8 +66,8 @@
          sibling spans via CSS so there is never a trailing comma. Hidden
          via CSS when no author is marked corresponding. -->
     $if(by-author)$
-    <div class="corresponding-note">
-        * Corresponding author: <!--
+    <div id="corresponding-author-note" class="corresponding-note">
+        <span aria-hidden="true"><sup>†</sup> </span>Corresponding author: <!--
      -->$for(by-author)$$if(it.attributes.corresponding)$<span class="corr-email"><a
                 href="mailto:$it.email$">$it.email$</a></span>$endif$$endfor$
     </div>
@@ -70,8 +76,21 @@
     <!-- PART 4: Render Date -->
     $if(date)$
     <div class="render-date">
-        Document rendered: $date$
+        Document rendered: <time>$date$</time>
     </div>
     $endif$
 
 </div>
+
+$if(abstract)$
+<section class="abstract" aria-labelledby="abstract-heading">
+    <h2 id="abstract-heading" class="block-title">$labels.abstract$</h2>
+    $abstract$
+</section>
+$endif$
+
+$if(keywords)$
+<div class="keywords">
+    <p><span class="keywords-label">$labels.keywords$:</span> $for(keywords)$$it$$sep$, $endfor$</p>
+</div>
+$endif$

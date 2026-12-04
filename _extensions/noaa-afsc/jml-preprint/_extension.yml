@@ -1,7 +1,7 @@
 title: JML Preprint
 author: Josh M. London
-version: 1.0.0
-quarto-required: ">=1.8.0"
+version: 1.1.0
+quarto-required: ">=1.11.0"
 contributes:
   metadata:
     project:
@@ -19,10 +19,13 @@ contributes:
     html:
       # Effective 192 DPI with Quarto's default `fig-format: retina` (2x).
       fig-dpi: 96
+      # Keep `description` in <meta name="description"> without duplicating the abstract in the title block.
+      hide-description: true
       theme:
         - brand
         - styles/custom.scss
       filters:
+        - path: filters/accessibility.lua
         - path: filters/caption-style.lua
           at: post-finalize
       template-partials:
@@ -37,6 +40,8 @@ contributes:
       line-numbers: false
       line-number-step: 1
       line-number-scope: document
+      filters:
+        - path: filters/accessibility.lua
       template-partials:
         - partials/typst-template.typ
         - partials/typst-show.typ

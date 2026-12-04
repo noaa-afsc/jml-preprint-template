@@ -15,12 +15,14 @@
   subtitle: none,
   authors: (),
   affiliations: (),
+  keywords: (),
+  keywords-title: "Keywords",
   date: none,
   abstract-title: none,
   abstract: none,
   thanks: none,
   lang: "en",
-  region: "US",
+  region: none,
   font: none,
   fontsize: 12pt,
   title-size: 1.75em,
@@ -48,6 +50,10 @@
   toc_title: none,
   toc_depth: none,
   toc_indent: 1.5em,
+  lof: false,
+  lof-title: none,
+  lot: false,
+  lot-title: none,
   doc: none,
 ) = {
   let indent-next-par = state("jml-indent-next-par", false)
@@ -76,7 +82,7 @@
     block(above: 2em, below: 2em, it)
     indent-next-par.update(true)
   }
-  set text(lang: lang, region: region, size: fontsize)
+  set text(lang: lang, size: fontsize, ..if region != none { (region: region) } else { (:) })
   set text(font: font) if font != none
   show math.equation: set text(font: mathfont) if mathfont != none
   show raw: set text(font: codefont) if codefont != none
@@ -93,17 +99,34 @@
   show heading.where(level: 3): set text(size: fontsize * 1.0, weight: 500, style: "italic")
   show heading.where(level: 3): set block(above: 1.15em, below: 0.5em)
 
+  // Style Typst's semantic `title` element to match scholarly heading scale
+  // while preserving PDF title tagging for PDF/UA-1. Reset size to `fontsize`
+  // first so `title-size` (in `em`) does not compound on Typst's built-in title scale.
+  show std.title: it => {
+    set par(leading: 0.45em, justify: false)
+    set text(font: heading-family) if heading-family != none
+    set text(size: fontsize)
+    set text(weight: heading-weight)
+    set text(style: heading-style) if heading-style != "normal"
+    set text(fill: heading-color) if heading-color != black
+    text(size: title-size, tracking: -0.015em, it.body)
+  }
+
   show link: set text(fill: rgb(content-to-string(linkcolor))) if linkcolor != none
   show ref: set text(fill: rgb(content-to-string(citecolor))) if citecolor != none
+  // Underline external URL/mailto links so links are distinguishable without
+  // relying on color alone (WCAG 1.4.1; #005EA8 vs #212121 is 2.43:1).
   show link: this => {
     if filecolor != none and type(this.dest) == label {
       text(this, fill: rgb(content-to-string(filecolor)))
+    } else if type(this.dest) == str {
+      underline(offset: 2pt, stroke: 0.5pt, this)
     } else {
       text(this)
     }
   }
 
-  let has-title-block = title != none or authors != () or date != none or abstract != none
+  let has-title-block = title != none or authors != () or date != none or abstract != none or keywords != ()
   if has-title-block {
     place(
       top,
@@ -114,12 +137,7 @@
         #set par(justify: false)
         #if title != none {
           align(left, block(width: 100%, above: 0em, below: 1em)[
-            #set par(leading: 0.45em)
-            #set text(font: heading-family) if heading-family != none
-            #set text(weight: heading-weight)
-            #set text(style: heading-style) if heading-style != "normal"
-            #set text(fill: heading-color) if heading-color != black
-            #text(size: title-size, tracking: -0.015em)[#title #if thanks != none {
+            #std.title[#title #if thanks != none {
                 footnote(thanks, numbering: "*")
                 counter(footnote).update(n => n - 1)
               }]
@@ -127,6 +145,7 @@
               if subtitle != none {
                 block(above: 1em, below: 0em)[
                   #set par(leading: 0.6em)
+                  #set text(font: heading-family) if heading-family != none
                   #text(size: subtitle-size, weight: "regular", fill: muted-color)[#subtitle]
                 ]
               }
@@ -199,8 +218,32 @@
         }
 
         #if abstract != none {
-          block(inset: 2em)[
-            #text(weight: "semibold")[#abstract-title] #h(1em) #abstract
+          block(width: 100%, above: 1.25em, below: 0em)[
+            #block(above: 0em, below: 0.4em)[
+              #text(
+                size: fontsize * 0.95,
+                weight: 600,
+                fill: heading-color,
+                ..if heading-family != none { (font: heading-family) } else { (:) },
+              )[#abstract-title]
+            ]
+            #set par(justify: true)
+            #set text(size: fontsize * 0.92)
+            #abstract
+          ]
+        }
+
+        #if keywords != () {
+          block(width: 100%, above: if abstract != none { 0.85em } else { 1.25em }, below: 0em)[
+            #set text(size: fontsize * 0.88, fill: muted-color)
+            #set par(leading: 0.6em, justify: false)
+            #text(
+              weight: 600,
+              fill: heading-color,
+              ..if heading-family != none { (font: heading-family) } else { (:) },
+            )[#keywords-title:]
+            #h(0.35em)
+            #keywords.join(", ")
           ]
         }
       ],
@@ -214,12 +257,24 @@
     ]
   }
 
+  if lof {
+    block(above: 0em, below: 2em)[
+      #outline(title: lof-title, target: figure.where(kind: "quarto-float-fig"))
+    ]
+  }
+
+  if lot {
+    block(above: 0em, below: 2em)[
+      #outline(title: lot-title, target: figure.where(kind: "quarto-float-tbl"))
+    ]
+  }
+
   // Indent consecutive body paragraphs and paragraphs immediately following
   // figures or tables, while keeping the first paragraph after headings,
   // display equations, and lists flush left.
   set par(first-line-indent: 1.5em)
   show figure.caption: set par(first-line-indent: 0pt)
-  show table: set par(first-line-indent: 0pt)
+  show table: set par(first-line-indent: 0pt, justify: false)
   show footnote.entry: set par(first-line-indent: 0pt)
   // Booktabs-style table typography and rules: size from `fontsize` rather than
   // `em` so nested `gt` font-size rules do not compound.
@@ -228,6 +283,7 @@
     number-width: "tabular",
     ..if heading-family != none { (font: heading-family) } else { (:) },
   )
+  show table.header: set text(fill: caption-color, weight: "bold")
   show table.cell.where(y: 0): set text(fill: caption-color, weight: "bold")
   set table.hline(stroke: 0.6pt + muted-color)
   show table: it => {
@@ -305,16 +361,18 @@
 #let article(
   title: none,
   subtitle: none,
+  description: none,
   authors: (),
   affiliations: (),
   keywords: (),
+  keywords-title: "Keywords",
   date: none,
   abstract-title: none,
   abstract: none,
   thanks: none,
   cols: 1,
   lang: "en",
-  region: "US",
+  region: none,
   font: none,
   fontsize: 11pt,
   title-size: 1.75em,
@@ -347,11 +405,29 @@
   toc_title: none,
   toc_depth: none,
   toc_indent: 1.5em,
+  lof: false,
+  lof-title: none,
+  lot: false,
+  lot-title: none,
   doc,
 ) = {
+  // Normalize BCP 47 language tags (e.g., "en-GB" -> lang: "en", region: "GB")
+  let lang-parts = if type(lang) == str { lang.split("-") } else { () }
+  let resolved-lang = if lang-parts.len() >= 1 { lang-parts.at(0) } else { lang }
+  let resolved-region = if region != none {
+    region
+  } else if lang-parts.len() >= 2 {
+    lang-parts.at(1)
+  } else if resolved-lang == "en" {
+    "US"
+  } else {
+    none
+  }
+
   set document(title: title, keywords: keywords)
+  set document(description: description) if description != none
   set document(
-    author: authors.map(author => content-to-string(author.name)).join(", ", last: " & "),
+    author: authors.map(author => content-to-string(author.name)),
   ) if authors != ()
   set par(justify: true)
 
@@ -364,12 +440,14 @@
     subtitle: subtitle,
     authors: authors,
     affiliations: affiliations,
+    keywords: keywords,
+    keywords-title: keywords-title,
     date: date,
     abstract-title: abstract-title,
     abstract: abstract,
     thanks: thanks,
-    lang: lang,
-    region: region,
+    lang: resolved-lang,
+    region: resolved-region,
     font: font,
     fontsize: fontsize,
     title-size: title-size,
@@ -397,6 +475,10 @@
     toc_title: toc_title,
     toc_depth: toc_depth,
     toc_indent: toc_indent,
+    lof: lof,
+    lof-title: lof-title,
+    lot: lot,
+    lot-title: lot-title,
     doc: doc,
   )
 
