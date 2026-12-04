@@ -9,6 +9,12 @@
 --      ::: {lang="es"} ... :::         ->  #[#set text(lang: "es") ... ]
 --    Pandoc's Typst writer drops `lang` attributes on spans/divs; propagating
 --    them preserves screen-reader pronunciation and hyphenation in Tagged PDFs.
+-- 3. HTML `gt` table header `id` and `headers` sanitization:
+--    `gt` writes raw row-group and column labels into `<th id="...">` and
+--    `<td headers="...">` (introducing whitespace, double-escaped entities, and
+--    cross-table duplicate IDs that violate HTML5 and WCAG 2.0 A 1.3.1
+--    `td-headers-attr`). Rewriting each `gt_table`'s cell IDs to valid,
+--    table-scoped slugs preserves semantic header links with zero R-side changes.
 
 local function escape_typst_string(s)
   s = s:gsub("\\", "\\\\")
@@ -44,6 +50,187 @@ local function extract_single_math(inlines)
     end
   end
   return math_el
+end
+
+local gt_table_count = 0
+
+local function decode_basic_entities(s)
+  local prev
+  repeat
+    prev = s
+    s = s:gsub("&amp;", "&")
+      :gsub("&lt;", "<")
+      :gsub("&gt;", ">")
+      :gsub("&quot;", '"')
+      :gsub("&#39;", "'")
+      :gsub("&apos;", "'")
+  until s == prev
+  return s
+end
+
+local function normalize_key(s)
+  s = decode_basic_entities(s)
+  s = s:gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+  return s
+end
+
+local function slugify_id(s, prefix, used_ids)
+  local base = normalize_key(s):lower():gsub("[^a-z0-9]+", "-"):gsub("^%-+", ""):gsub("%-+$", "")
+  if base == "" then
+    base = "hdr"
+  end
+  local candidate = prefix .. base
+  if not used_ids[candidate] then
+    used_ids[candidate] = true
+    return candidate
+  end
+  local idx = 2
+  while used_ids[candidate .. "-" .. idx] do
+    idx = idx + 1
+  end
+  local unique = candidate .. "-" .. idx
+  used_ids[unique] = true
+  return unique
+end
+
+local function resolve_headers(raw_headers, id_map, sorted_keys)
+  local norm = normalize_key(raw_headers)
+  if norm == "" then
+    return nil
+  end
+  local out = {}
+  local seen = {}
+  local pos = 1
+  local len = #norm
+  while pos <= len do
+    while pos <= len and norm:sub(pos, pos) == " " do
+      pos = pos + 1
+    end
+    if pos > len then
+      break
+    end
+    local matched = false
+    for _, key in ipairs(sorted_keys) do
+      local klen = #key
+      if klen > 0 and pos + klen - 1 <= len and norm:sub(pos, pos + klen - 1) == key then
+        local next_pos = pos + klen
+        if next_pos > len or norm:sub(next_pos, next_pos) == " " then
+          local target = id_map[key]
+          if target and not seen[target] then
+            seen[target] = true
+            table.insert(out, target)
+          end
+          pos = next_pos
+          matched = true
+          break
+        end
+      end
+    end
+    if not matched then
+      local next_space = norm:find(" ", pos, true)
+      if next_space then
+        pos = next_space + 1
+      else
+        break
+      end
+    end
+  end
+  if #out == 0 then
+    return nil
+  end
+  return table.concat(out, " ")
+end
+
+local function map_rows_cells(rows, fn)
+  for r_idx = 1, #rows do
+    local row = rows[r_idx]
+    local cells = row.cells
+    for c_idx = 1, #cells do
+      cells[c_idx] = fn(cells[c_idx])
+    end
+    row.cells = cells
+    rows[r_idx] = row
+  end
+  return rows
+end
+
+function Table(tbl)
+  if not quarto.doc.is_format("html") then
+    return nil
+  end
+  if not tbl.attr.classes:includes("gt_table") then
+    return nil
+  end
+
+  gt_table_count = gt_table_count + 1
+  local prefix = string.format("gt-t%d-", gt_table_count)
+  local used_ids = {}
+  local id_map = {}
+
+  local function rewrite_cell_id(cell)
+    local attr = cell.attr
+    local orig_id = attr.identifier
+    if orig_id and orig_id ~= "" then
+      local new_id = slugify_id(orig_id, prefix, used_ids)
+      attr.identifier = new_id
+      cell.attr = attr
+      local norm_key = normalize_key(orig_id)
+      if norm_key ~= "" and not id_map[norm_key] then
+        id_map[norm_key] = new_id
+      end
+      if not id_map[orig_id] then
+        id_map[orig_id] = new_id
+      end
+    end
+    return cell
+  end
+
+  local head = tbl.head
+  head.rows = map_rows_cells(head.rows, rewrite_cell_id)
+  local bodies = tbl.bodies
+  for b_idx = 1, #bodies do
+    local body = bodies[b_idx]
+    body.head = map_rows_cells(body.head, rewrite_cell_id)
+    body.body = map_rows_cells(body.body, rewrite_cell_id)
+    bodies[b_idx] = body
+  end
+  local foot = tbl.foot
+  foot.rows = map_rows_cells(foot.rows, rewrite_cell_id)
+
+  local sorted_keys = {}
+  for k, _ in pairs(id_map) do
+    table.insert(sorted_keys, k)
+  end
+  table.sort(sorted_keys, function(a, b)
+    if #a ~= #b then
+      return #a > #b
+    end
+    return a < b
+  end)
+
+  local function rewrite_cell_headers(cell)
+    local attr = cell.attr
+    local raw_headers = attr.attributes["headers"]
+    if raw_headers and raw_headers ~= "" then
+      attr.attributes["headers"] = resolve_headers(raw_headers, id_map, sorted_keys)
+      cell.attr = attr
+    end
+    return cell
+  end
+
+  head.rows = map_rows_cells(head.rows, rewrite_cell_headers)
+  for b_idx = 1, #bodies do
+    local body = bodies[b_idx]
+    body.head = map_rows_cells(body.head, rewrite_cell_headers)
+    body.body = map_rows_cells(body.body, rewrite_cell_headers)
+    bodies[b_idx] = body
+  end
+  foot.rows = map_rows_cells(foot.rows, rewrite_cell_headers)
+
+  tbl.head = head
+  tbl.bodies = bodies
+  tbl.foot = foot
+  return tbl
 end
 
 function Span(el)

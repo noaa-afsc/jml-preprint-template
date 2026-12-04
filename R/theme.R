@@ -2,6 +2,57 @@
 # Quarto extensions cannot inject R execution setup into a knitr session,
 # so figure/table/knitr defaults live here and are sourced from report.qmd.
 
+#' Return the jml-preprint WCAG 2.1 AA/AAA brand color palette
+#'
+#' Mirrors the palette tokens in `_extensions/noaa-afsc/jml-preprint/brand.yml`.
+#'
+#' @return A named character vector of hex colors.
+preprint_brand_colors <- function() {
+  c(
+    body_text = "#212121",
+    heading = "#1C2D42",
+    caption = "#254E70",
+    muted = "#595959",
+    link = "#005EA8"
+  )
+}
+
+#' Return a colorblind-safe, WCAG 2.1 AA-verified discrete palette for plots
+#'
+#' Every hue meets at least a 4.5:1 contrast ratio against `#FFFFFF`. Pair with
+#' redundant encodings (line types, point shapes) for WCAG 1.4.1 compliance.
+#'
+#' @param n Optional number of colors to return (1 to 6). Defaults to all colors.
+#' @return A character vector of hex colors.
+preprint_discrete_palette <- function(n = NULL) {
+  pal <- c(
+    "#1C2D42",
+    "#B55400",
+    "#00726B",
+    "#7A286B",
+    "#005EA8",
+    "#9E2A2B"
+  )
+  if (is.null(n)) {
+    return(pal)
+  }
+  if (
+    !is.numeric(n) ||
+      length(n) != 1L ||
+      is.na(n) ||
+      !is.finite(n) ||
+      n != trunc(n) ||
+      n < 1L ||
+      n > length(pal)
+  ) {
+    stop(
+      sprintf("`n` must be a whole number between 1 and %d.", length(pal)),
+      call. = FALSE
+    )
+  }
+  pal[seq_len(as.integer(n))]
+}
+
 #' Configure knitr chunk device, inline number formatting, and numeric display
 #'
 #' @param digits Number of significant digits for printed output.
@@ -31,6 +82,8 @@ setup_preprint_ggplot <- function(
   base_size = 12,
   base_family = "Source Sans 3"
 ) {
+  brand_cols <- preprint_brand_colors()
+
   ggplot2::theme_set(
     ggplot2::theme_minimal(base_size = base_size, base_family = base_family)
   )
@@ -51,26 +104,29 @@ setup_preprint_ggplot <- function(
 
   subtitle_el <- if (requireNamespace("ggtext", quietly = TRUE)) {
     ggtext::element_textbox_simple(
-      color = "grey30",
+      color = brand_cols[["muted"]],
       margin = ggplot2::margin(t = 0, b = 12, r = 30)
     )
   } else {
     ggplot2::element_text(
-      color = "grey30",
+      color = brand_cols[["muted"]],
       margin = ggplot2::margin(t = 0, b = 12)
     )
   }
 
   caption_el <- if (requireNamespace("ggtext", quietly = TRUE)) {
-    ggtext::element_markdown(color = "grey30")
+    ggtext::element_markdown(color = brand_cols[["muted"]])
   } else {
-    ggplot2::element_text(color = "grey30")
+    ggplot2::element_text(color = brand_cols[["muted"]])
   }
 
   ggplot2::theme_update(
     plot.title.position = "plot",
     plot.caption.position = "plot",
-    plot.title = ggplot2::element_text(face = "bold"),
+    plot.title = ggplot2::element_text(
+      face = "bold",
+      color = brand_cols[["heading"]]
+    ),
     plot.subtitle = subtitle_el,
     plot.caption = caption_el,
     panel.grid.minor = ggplot2::element_blank()

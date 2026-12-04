@@ -1,7 +1,18 @@
 ---
 title: "Example Scientific Preprint Document"
-subtitle: "Demonstration document for the jml-preprint Quarto Extension"
+subtitle: "Starter Manuscript and Accessibility Fixture for the jml-preprint Quarto Extension"
+description: "Starter manuscript demonstrating typography, floats, R styling helpers, and accessibility standards (WCAG 2.1 AA, PDF/UA-1, PDF/A-2a) for the jml-preprint Quarto extension."
+lang: en
 date: today
+keywords:
+  - Quarto
+  - Typst
+  - accessibility
+  - PDF/UA-1
+  - WCAG
+  - scientific preprint
+abstract: |
+  This starter manuscript verifies visual parity, shared R styling helpers (`R/theme.R`), and accessibility compliance across the HTML (`jml-preprint-html`) and Typst (`jml-preprint-typst`) formats provided by the `jml-preprint` Quarto extension. It exercises semantic document structure, high-contrast brand typography, tabular numerals, colorblind-safe visualizations with alternative text, accessible mathematics, and automated validation workflows targeting WCAG 2.1 AA, PDF/UA-1, and PDF/A-2a.
 author:
   - name:
       given: Josh M.
@@ -45,8 +56,16 @@ bibliography: references.json
 color-captions: false
 format:
   jml-preprint-html: default
+    # Enable interactive WCAG checks during authoring:
+    # axe:
+    #   standard: wcag21aa
+    #   best-practice: true
   jml-preprint-typst:
     line-numbers: true
+    pdf-standard: [a-2a, ua-1]
+    # Optional lists of figures and tables:
+    # lof: true
+    # lot: true
 ---
 
 ```{r}
@@ -61,46 +80,48 @@ library(ragg)
 source(here::here("R", "theme.R"))
 setup_preprint_knitr()
 setup_preprint_ggplot()
+brand_cols <- preprint_brand_colors()
 ```
 
 ## Introduction
 
-This example verifies the `jml-preprint` Quarto extension across HTML (`jml-preprint-html`) and Typst (`jml-preprint-typst`) outputs. Body copy uses STIX Two Text in HTML and New Computer Modern in Typst, paired with Source Sans 3 for headings, captions, and tables [@london2024].[^font-note] Links such as [Quarto](https://quarto.org) use the brand link color.
+This example verifies the `jml-preprint` Quarto extension across HTML (`jml-preprint-html`) and Typst (`jml-preprint-typst`) outputs. Body copy uses STIX Two Text in HTML and New Computer Modern in Typst, paired with Source Sans 3 for headings, captions, and tables [@london2024].[^font-note] Links such as [Quarto documentation](https://quarto.org) use both the brand link color and a subtle underline so hyperlinks do not rely on color alone.
 
 [^font-note]: Body footnotes verify bottom-of-page placement in Typst (with standard footnote-entry layout rather than body-paragraph indentation) and numbered footnote blocks in HTML, remaining visually distinct from the corresponding-author dagger in the title block.
 
-Pairing STIX Two (HTML) with Source Sans 3 (HTML and Typst) balances accessibility, extended-reading legibility, and established academic publishing conventions. Developed by the Scientific and Technical Information Exchange consortium, STIX Two delivers familiar scholarly serif proportions alongside matching mathematical notation, keeping inline formulas and body prose visually cohesive on screen. New Computer Modern and New Computer Modern Math are used within Typst output because they are included with Typst no external dependicies or font downloads are required. Source Sans 3 complements STIX2/New Computer Modern with open counters, generous spacing, unambiguous character shapes, and tabular numerals, ensuring that headings, figure labels, captions, and dense numerical tables remain clear and accessible across display sizes.
+Pairing STIX Two (HTML) with Source Sans 3 (HTML and Typst) balances accessibility, extended-reading legibility, and established academic publishing conventions. Developed by the Scientific and Technical Information Exchange consortium, STIX Two delivers familiar scholarly serif proportions alongside matching mathematical notation, keeping inline formulas and body prose visually cohesive on screen. New Computer Modern and New Computer Modern Math are used within Typst output because they are included with Typst, so no external dependencies or font downloads are required. Source Sans 3 complements STIX2/New Computer Modern with open counters, generous spacing, unambiguous character shapes, and tabular numerals, ensuring that headings, figure labels, captions, and dense numerical tables remain clear and accessible across display sizes.
 
 Subsequent paragraphs under a heading carry a `1.5em` first-line indent in both HTML and Typst outputs, while the opening paragraph immediately following a heading remains flush left. Maintaining traditional manuscript indentation makes multi-paragraph prose easier to scan during peer review and internal technical editing without adding excessive vertical whitespace.
 
 ### Mathematical Notation
 
-Inline equations such as $N_t = N_0 \exp(r t)$ and numbered display equations such as @eq-negbin verify STIX2 MathJax rendering in HTML and New Computer Modern Math in Typst:
+Inline equations such as [$N_t = N_0 \exp(r t)$]{alt="Population size N at time t equals initial population size N naught times the exponential of growth rate r times time t"} and numbered display equations such as @eq-negbin verify STIX2 MathJax v4 rendering (with built-in speech and Braille exploration) in HTML and PDF/UA-1 accessible New Computer Modern Math in Typst:
 
 $$
 y_i \sim \text{NegativeBinomial}(\mu_i, \theta), \quad \log(\mu_i) = \beta_0 + \beta_1 x_i + u_{s(i)}
-$$ {#eq-negbin}
+$$ {#eq-negbin alt="Negative binomial generalized linear mixed model where count y sub i follows a Negative Binomial distribution with mean mu sub i and overdispersion theta, and log mu sub i equals beta zero plus beta one times x sub i plus spatial random effect u sub s of i"}
+
+Under strict Typst `pdf-standard: ua-1`, every mathematical expression requires a natural-language alternative description. Quarto natively supports `alt="..."` on cross-referenced display equations (`{#eq-negbin alt="..."}`), while `jml-preprint` provides a Lua filter (`accessibility.lua`) that adds `[$...$]{alt="..."}` support for inline and unnumbered display math in Typst while unwrapping the span cleanly in HTML so MathJax v4 remains unaffected.
 
 Key verification points:
 
-- Inline author list with Oxford comma, ORCID icons (HTML), and superscript affiliation indices.
-- Stacked affiliations including department and group metadata.
-- Non-first corresponding authors without leading commas.
+- Inline author list with Oxford comma, accessible ORCID links (`aria-label`), superscript affiliation indices, and harmonized corresponding-author daggers (`†`).
+- Semantic stacked affiliations (`<ol>` in HTML) including department and group metadata.
 - First-line paragraph indentation (`1.5em`) for consecutive paragraphs after the first paragraph under a heading.
-- Numbered display equations with in-text cross-references (`@eq-negbin`).
+- Accessible inline and numbered display equations with in-text cross-references (`@eq-negbin`).
 - Numbered body footnotes with bottom-of-page layout in Typst and standard footnote blocks in HTML.
-- Consistent caption typography (`#254E70`, Source Sans 3) and `2em` float spacing.
-- Captions can be optionally set to the specified brand muted color.
+- Consistent caption typography (`#254E70`, Source Sans 3) and `2em` float spacing, with optional hybrid muted caption bodies (`color-captions: false`).
 
 ## Results
 
-See @fig-trend and @tbl-summary for float spacing and caption alignment verification. This opening paragraph under the Results heading remains flush left to anchor the start of the section.
+See @fig-trend and @tbl-summary for float spacing, caption alignment, and accessible figure/table verification. This opening paragraph under the Results heading remains flush left to anchor the start of the section.
 
 A second paragraph before the first figure verifies that multi-paragraph sections indent cleanly ahead of code-generated floats. The simulated abundance trajectory spans 2010 through 2025 with modest annual growth and observation noise, illustrating typical time-series presentation in marine mammal status reports.
 
 ```{r}
 #| label: fig-trend
 #| fig-cap: "Simulated abundance index over time demonstrating Source Sans 3 plot typography, bottom caption styling, and 2em trailing spacing."
+#| fig-alt: "Line chart with circular markers showing a simulated annual population abundance index from 2010 to 2025. Values start near 1,000 in 2010 and climb steadily with modest year-to-year fluctuation to roughly 1,600 by 2025."
 #| fig-width: 6.5
 #| fig-height: 3.5
 
@@ -111,8 +132,8 @@ trend_df <- data.frame(
 )
 
 ggplot(trend_df, aes(x = year, y = index)) +
-  geom_line(color = "#1C2D42", linewidth = 0.9) +
-  geom_point(color = "#005EA8", size = 2) +
+  geom_line(color = brand_cols[["heading"]], linewidth = 0.9) +
+  geom_point(color = brand_cols[["link"]], size = 2) +
   labs(
     title = "Simulated Population Index",
     x = "Year",
@@ -120,9 +141,9 @@ ggplot(trend_df, aes(x = year, y = index)) +
   )
 ```
 
-Following paragraph text should maintain comfortable vertical clearance below the figure caption in both HTML and Typst outputs, with first-line indentation preserved after the float.
+Following paragraph text maintains comfortable vertical clearance below the figure caption in both HTML and Typst outputs, with first-line indentation preserved after the float. Providing both a concise narrative takeaway in prose and explicit `fig-alt` text ensures readers using assistive technologies can interpret the abundance trend without inspecting pixel values.
 
-A subsequent paragraph after the figure continues standard first-line indentation, providing clear visual separation between consecutive narrative paragraphs before the summary table below.
+A subsequent paragraph after the figure continues standard first-line indentation, providing clear visual separation between consecutive narrative paragraphs before the summary table below. Across the eight simulated survey regions in @tbl-summary, estimated abundance ranges from 1,118 animals in the Western Aleutians to 28,088 in Southeast Alaska, with positive estimated trends in five regions and slight declines in Western Aleutians, Bristol Bay, and Cook Inlet.
 
 ```{r}
 #| label: tbl-summary
@@ -162,7 +183,7 @@ gt(summary_df) |>
     Estimate = "Estimate",
     SE = "SE",
     CV = "CV",
-    Density = "Density (km²)",
+    Density = "Density (/km²)",
     Trend = "Trend (%/yr)"
   ) |>
   fmt_integer(columns = c(Sites, Estimate, SE)) |>
@@ -179,9 +200,9 @@ gt(summary_df) |>
 
 Scientific tables such as @tbl-summary benefit substantially from typefaces that provide native tabular numerals (`tnum`). Unlike proportional numerals—where narrow digits such as `1` occupy less horizontal space than wider digits such as `0` or `8`—tabular numerals assign every digit an identical advance width. This fixed width keeps place values, thousands separators, decimal points, and percentage signs vertically aligned down each column, allowing readers to compare magnitudes, standard errors, and signed trends across rows without visual drift.
 
-Because many otherwise legible sans-serif fonts omit OpenType tabular-figure support or default to proportional figures, `jml-preprint` pairs Source Sans 3 with explicit tabular-numeral rules in both outputs (`font-variant-numeric: tabular-nums` in HTML and `number-width: "tabular"` in Typst).
+Because many otherwise legible sans-serif fonts omit OpenType tabular-figure support or default to proportional figures, `jml-preprint` pairs Source Sans 3 with explicit tabular-numeral rules in both outputs (`font-variant-numeric: tabular-nums` in HTML and `number-width: "tabular"` in Typst). Both `gt` and `knitr::kable()` emit semantic header rows (`<thead>` in HTML and `table.header` in Typst) so assistive technologies announce column headers while navigating cells.
 
-To verify styling parity beyond `gt`, @tbl-kable renders a companion parameter summary with `knitr::kable()`, confirming consistent booktabs horizontal rules, Source Sans 3 tabular numerals, header styling, and optical font sizing across table frameworks.
+To verify styling parity beyond `gt`, @tbl-kable renders a companion parameter summary with `knitr::kable()`, confirming consistent booktabs horizontal rules, Source Sans 3 tabular numerals, header styling, and optical font sizing across table frameworks. All simulated parameters show strong convergence (`R-hat <= 1.008`), with a negative sea-ice anomaly effect and a positive haulout substrate effect.
 
 ```{r}
 #| label: tbl-kable
@@ -210,13 +231,13 @@ knitr::kable(
 )
 ```
 
-This concluding indented paragraph confirms consistent multi-paragraph rhythm after `knitr::kable()` floats at the close of the Results section, while the reference list below remains unindented in standard bibliography format.
+This concluding indented paragraph confirms consistent multi-paragraph rhythm after `knitr::kable()` floats before moving into the template's shared R styling helpers.
 
 ### Template R Styling Helpers (`R/theme.R`)
 
 Because Quarto extensions cannot inject R execution setup directly into a `knitr` session, shared runtime styling lives in `R/theme.R` and is sourced in the document `setup` chunk via `here::here("R", "theme.R")`. Calling `setup_preprint_knitr()` configures the `ragg_png` graphics device and attaches an inline numeric hook that inserts thousands separators automatically—for example, the simulated survey totals `r sum(summary_df$Estimate)` individuals across `r sum(summary_df$Sites)` sites. To keep calendar years free of commas under that hook, wrap scalar years in `format_year()`, which formats the simulated time series span cleanly as `r format_year(min(trend_df$year))`--`r format_year(max(trend_df$year))`.
 
-Likewise, `setup_preprint_ggplot()` applies the `Source Sans 3` theme and text-geom defaults used in @fig-trend, while `theme_preprint_gt()` encapsulates the booktabs rules and `#254E70` accent styling used in @tbl-summary. Beyond basic tables, `theme_preprint_gt()` also styles column spanners and row groups, as demonstrated in @tbl-gt-grouped.
+Likewise, `setup_preprint_ggplot()` applies the `Source Sans 3` theme, brand-aligned title and subtitle colors, and text-geom defaults used in @fig-trend, while `preprint_brand_colors()` and `preprint_discrete_palette()` expose WCAG-verified hex tokens for single- and multi-series figures (@fig-regions). For tables, `theme_preprint_gt()` encapsulates the booktabs rules and `#254E70` accent styling used in @tbl-summary and extends cleanly to column spanners and row groups, as demonstrated in @tbl-gt-grouped.
 
 ```{r}
 #| label: tbl-gt-grouped
@@ -248,7 +269,7 @@ gt(grouped_df, groupname_col = "Subbasin") |>
     Estimate = "Estimate",
     SE = "SE",
     CV = "CV",
-    Density = "Density (km²)",
+    Density = "Density (/km²)",
     Trend = "Trend (%/yr)"
   ) |>
   cols_width(
@@ -271,6 +292,119 @@ gt(grouped_df, groupname_col = "Subbasin") |>
   ) |>
   theme_preprint_gt()
 ```
+
+## Accessibility Features
+
+This template is configured to showcase the accessibility capabilities built into `jml-preprint` alongside Quarto 1.11 and Typst 0.15. Rather than retrofitting documents after publication, the extension encodes semantic structure, high-contrast palettes, and screen-reader metadata directly into both output templates.
+
+### Color Contrast and Non-Color Visual Cues
+
+Every color token in `brand.yml` (mirrored by `preprint_brand_colors()` in `R/theme.R`) meets WCAG 2.1 AA minimum contrast thresholds (`4.5:1` for normal text, `3.0:1` for large text and graphical objects) against a white background (`#FFFFFF`), with four of five tokens exceeding the stricter `7.0:1` AAA threshold (@tbl-contrast). Because the contrast ratio between the link color (`#005EA8`) and surrounding body text (`#212121`) is `2.43:1`, both formats pair color with an underline on external links to satisfy WCAG 1.4.1 (Use of Color).
+
+```{r}
+#| label: tbl-contrast
+#| tbl-cap: "Verified WCAG 2.1 relative luminance contrast ratios for the `jml-preprint` brand color palette against a white (`#FFFFFF`) background."
+
+contrast_df <- data.frame(
+  Token = c("body-text", "heading", "caption", "muted", "link"),
+  Hex = c("#212121", "#1C2D42", "#254E70", "#595959", "#005EA8"),
+  Contrast = c("16.10:1", "13.97:1", "8.74:1", "7.00:1", "6.63:1"),
+  `WCAG Level` = c("AAA", "AAA", "AAA", "AAA", "AA"),
+  `Primary Usage` = c(
+    "Body prose",
+    "Headings, focus ring, table rules",
+    "Caption labels and table headers",
+    "Subtitle, metadata, line numbers",
+    "Hyperlinks (underlined in prose)"
+  ),
+  check.names = FALSE
+)
+
+knitr::kable(
+  contrast_df,
+  align = c("l", "l", "r", "l", "l")
+)
+```
+
+Data visualizations should likewise avoid relying on color alone to distinguish groups. In @fig-regions, three simulated regional trajectories combine `preprint_discrete_palette(3)` from `R/theme.R` with distinct line types and point shapes so all series remain distinguishable under deuteranopia, protanopia, tritanopia, or grayscale printing.
+
+```{r}
+#| label: fig-regions
+#| fig-cap: "Simulated regional abundance indices (2015–2025) demonstrating redundant visual encoding through `preprint_discrete_palette()` hues, line types, and point shapes."
+#| fig-alt: "Multi-series line and point chart comparing simulated annual abundance indices from 2015 to 2025 across three Alaska regions. Southeast Alaska (solid dark navy line with circles) rises from near 120 to 155; Gulf of Alaska (dashed dark orange line with triangles) stays relatively flat near 95 to 105; Aleutian Islands (dotted dark teal line with squares) declines gradually from near 90 to 70."
+#| fig-width: 6.5
+#| fig-height: 3.7
+
+set.seed(6291)
+years <- seq.Date(as.Date("2015-01-01"), as.Date("2025-01-01"), by = "year")
+n_yr <- length(years)
+region_levels <- c("Southeast Alaska", "Gulf of Alaska", "Aleutian Islands")
+region_df <- data.frame(
+  year = rep(years, 3),
+  region = factor(rep(region_levels, each = n_yr), levels = region_levels),
+  index = c(
+    round(120 * exp(0.025 * (0:(n_yr - 1)) + rnorm(n_yr, 0, 0.03)), 1),
+    round(100 * exp(0.002 * (0:(n_yr - 1)) + rnorm(n_yr, 0, 0.035)), 1),
+    round(90 * exp(-0.024 * (0:(n_yr - 1)) + rnorm(n_yr, 0, 0.03)), 1)
+  )
+)
+
+region_pal <- stats::setNames(preprint_discrete_palette(3), region_levels)
+
+ggplot(
+  region_df,
+  aes(
+    x = year,
+    y = index,
+    color = region,
+    linetype = region,
+    shape = region
+  )
+) +
+  geom_line(linewidth = 0.85) +
+  geom_point(size = 2.3) +
+  scale_color_manual(values = region_pal) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotted")) +
+  scale_shape_manual(values = c(16, 17, 15)) +
+  labs(
+    title = "Regional Abundance Trajectories with Redundant Encodings",
+    x = "Year",
+    y = "Relative abundance index",
+    color = "Region",
+    linetype = "Region",
+    shape = "Region"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+### Accessible Diagrams
+
+Quarto 1.11 propagates `fig-alt` to Mermaid and Graphviz diagrams across both HTML and Typst outputs while keeping alternative descriptions distinct from visible captions. @fig-workflow illustrates how a single `.qmd` manuscript paired with `R/theme.R` produces accessible HTML and PDF/UA-1 artifacts from shared semantic markup.
+
+```{mermaid}
+%%| label: fig-workflow
+%%| fig-cap: "Single-source accessible publishing workflow supported by `jml-preprint-template` and the `jml-preprint` extension."
+%%| fig-alt: "Flowchart showing a single Quarto manuscript paired with R styling helpers (report.qmd and R/theme.R) branching into two outputs: jml-preprint-html, which applies semantic HTML, ARIA metadata, a two-tone focus ring, MathJax v4 speech and Braille, and axe-core checks; and jml-preprint-typst, which produces a tagged PDF targeting PDF/UA-1 and PDF/A-2a with semantic title tags, alt text on figures and equations, and veraPDF validation."
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EEF2F6', 'primaryTextColor': '#1C2D42', 'primaryBorderColor': '#254E70', 'lineColor': '#254E70'}}}%%
+flowchart LR
+  src["Quarto Source<br/>report.qmd + R/theme.R"]
+  html["jml-preprint-html<br/>WCAG 2.1 AA · MathJax v4<br/>axe-core checks"]
+  pdf["jml-preprint-typst<br/>PDF/UA-1 · PDF/A-2a<br/>veraPDF validation"]
+  src --> html
+  src --> pdf
+```
+
+### Language Metadata and Document Structure
+
+Declaring `lang: en` in YAML metadata sets the document language on `<html lang="en">` in HTML and `/Lang` in Typst PDFs, enabling accurate screen-reader pronunciation and hyphenation. When technical manuscripts include foreign-language phrases—such as Spanish coastal conservation summaries ([mamíferos marinos]{lang="es"}) or taxonomic names ([Phoca vitulina]{lang="la"})—inline `{lang="..."}` spans propagate cleanly to `<span lang="...">` in HTML and `#text(lang: "...")` in Typst.
+
+Both formats maintain a strict, sequential heading hierarchy with no skipped levels (`<h1>` title followed by `<h2>` and `<h3>` in HTML; semantic `#title()` followed by level-1 and level-2 headings in Typst). In HTML, Quarto 1.11 provides a skip-to-main-content link, keyboard-scrollable wide tables and code regions, and a high-contrast two-tone focus ring configured to the brand navy (`#1C2D42`). In Typst, headings generate PDF outline bookmarks automatically, margin line numbers (`line-numbers: true`) are tagged as `line-number` artifacts so they never interrupt screen readers, and optional `lof: true` / `lot: true` front-matter flags generate navigable Lists of Figures and Tables.
+
+### Standards and Validation
+
+This template renders with `pdf-standard: [a-2a, ua-1]` enabled for `jml-preprint-typst`, which instructs Typst 0.15 to enforce PDF/UA-1 accessibility and PDF/A-2a archival rules during compilation (failing immediately if any figure, diagram, or equation lacks alternative text). For full specification auditing, install [veraPDF](https://verapdf.org/) via `quarto install verapdf`, after which Quarto runs automated PDF/UA and PDF/A validation on every render.
+
+For HTML output, Quarto integrates [axe-core](https://github.com/dequelabs/axe-core) checks via `axe: { standard: wcag21aa, best-practice: true }` for interactive browser inspection or `quarto call axe` for headless desktop (`1440×900`) and mobile reflow (`320×568`) audits in local workflows and CI.
 
 ## References
 
