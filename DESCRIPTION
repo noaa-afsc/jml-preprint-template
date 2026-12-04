@@ -1,0 +1,17 @@
+Package: manuscript
+Title: Accessible Scientific Preprint Manuscript
+Version: 0.1.0
+Description: Collaborative scientific manuscript built with Quarto and the
+    noaa-afsc/jml-preprint extension. Dependencies declared in Imports are
+    managed by renv in explicit mode.
+Encoding: UTF-8
+Imports:
+    ggplot2,
+    gt,
+    here,
+    knitr,
+    ragg,
+    rmarkdown
+Suggests:
+    ggrepel,
+    ggtext

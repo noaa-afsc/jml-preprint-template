@@ -1,5 +1,6 @@
 # Quarto & R build artifacts
 /.quarto/
+/_site/
 *_files/
 *_cache/
 *.html

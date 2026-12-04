@@ -38,7 +38,7 @@ Because federal guidance (**OMB M-24-08**, referenced on Section508.gov) directs
 When you create a manuscript repository from `jml-preprint-template`:
 
 1. If you rename `report.qmd`, update `env.MANUSCRIPT` at the top of `.github/workflows/section508.yml`.
-2. Add any additional R packages required by your manuscript under `Install R packages` in `.github/workflows/section508.yml` (or remove the explicit `packages:` list if your project tracks dependencies via `DESCRIPTION` or `renv.lock`).
+2. Add any additional R packages required by your manuscript to `Imports:` in `DESCRIPTION`, install them, and run `renv::snapshot()` so `.github/workflows/section508.yml` restores them automatically via `renv.lock` (with Ubuntu system dependencies resolved from `DESCRIPTION`).
 
 ---
 

@@ -1,4 +1,4 @@
-name: Section 508 Accessibility Gate
+name: Section 508 Gate & Publish
 
 on:
   pull_request:
@@ -13,6 +13,11 @@ env:
 jobs:
   section508:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      stem: ${{ steps.target.outputs.stem }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -32,22 +37,34 @@ jobs:
         with:
           version: "1.11.9"
 
-      - name: Set up R
+      - name: Set up R (pinned to renv.lock)
         uses: r-lib/actions/setup-r@v2
         with:
+          r-version: "renv"
           use-public-rspm: true
 
-      - name: Install R packages
-        uses: r-lib/actions/setup-r-dependencies@v2
+      - name: Install R system dependencies (Ubuntu)
+        env:
+          RENV_CONFIG_AUTOLOADER_ENABLED: "false"
+        run: |
+          Rscript --vanilla -e '
+            if (!requireNamespace("pak", quietly = TRUE)) {
+              install.packages("pak")
+            }
+            sr <- pak::pkg_sysreqs("local::.")
+            cmds <- c(sr$pre_install, sr$install_scripts, sr$post_install)
+            for (cmd in cmds) {
+              status <- system2("sudo", c("sh", "-c", shQuote(cmd)))
+              if (status != 0L) {
+                stop("System dependency installation failed: ", cmd, call. = FALSE)
+              }
+            }
+          '
+
+      - name: Restore R packages from renv.lock
+        uses: r-lib/actions/setup-renv@v2
         with:
-          # Add manuscript-specific R packages here (or remove `packages:` if
-          # your project tracks dependencies via DESCRIPTION or renv.lock).
-          packages: |
-            any::ggplot2
-            any::gt
-            any::here
-            any::ragg
-            any::knitr
+          cache-version: 1
 
       - name: Install Source Sans 3 fonts (for Typst and ragg)
         run: |
@@ -119,3 +136,46 @@ jobs:
             ${{ steps.target.outputs.stem }}.pdf
             ${{ steps.target.outputs.stem }}.html
             _508-evidence/
+
+      - name: Stage rendered outputs for GitHub Pages
+        if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: |
+          mkdir -p _site
+          STEM="${{ steps.target.outputs.stem }}"
+          cp "${STEM}.html" "_site/${STEM}.html"
+          cp "${STEM}.html" "_site/index.html"
+          cp "${STEM}.pdf" "_site/${STEM}.pdf"
+          if [ -d "${STEM}_files" ]; then
+            cp -R "${STEM}_files" "_site/${STEM}_files"
+          fi
+
+      - name: Upload GitHub Pages site artifact
+        if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@v7
+        with:
+          name: gh-pages-site
+          path: _site/
+          retention-days: 1
+
+  publish:
+    needs: section508
+    if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download rendered site artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: gh-pages-site
+          path: _site
+
+      - name: Add .nojekyll for Quarto _files assets
+        run: touch _site/.nojekyll
+
+      - name: Deploy to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
