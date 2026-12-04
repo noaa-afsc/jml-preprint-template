@@ -85,7 +85,8 @@ The workflow in `.github/workflows/section508.yml` runs two jobs:
 
 **Notes for new repositories:**
 
-- **Drafting in private repositories**: Pushing to `gh-pages` succeeds even while a repository is private on a free GitHub account, and goes live automatically once the repository is made public.
+- **One-time GitHub Pages setup**: After your first push to `main` creates the `gh-pages` branch, go to **Settings → Pages → Build and deployment**, set **Source** to **Deploy from a branch**, and select **`gh-pages`** / **`/(root)`**. Subsequent pushes to `main` update the published site automatically.
+- **Drafting in private repositories**: Pushing to `gh-pages` succeeds even while a repository is private on a free GitHub account. Once the repository is made public (and `gh-pages` is selected under **Settings → Pages**), the site goes live automatically.
 - **Organization workflow permissions**: On organizations that restrict `GITHUB_TOKEN` globally, verify under **Settings → Actions → General → Workflow permissions** that workflows are allowed read/write access (or approve write permissions) if `publish` reports a 403 error.
 - **Heavy or credentialed analyses**: If your manuscript later adds long-running MCMC models (`brms`) or private cloud data (`gs://`) that should not execute on GitHub runners, enable Quarto's `execute: { freeze: auto }` in `_quarto.yml` and commit `_freeze/`.
 
