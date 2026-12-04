@@ -1,0 +1,121 @@
+name: Section 508 Accessibility Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  # Update MANUSCRIPT if you rename report.qmd for your project.
+  MANUSCRIPT: report.qmd
+
+jobs:
+  section508:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Resolve manuscript stem
+        id: target
+        run: echo "stem=${MANUSCRIPT%.qmd}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java 21 (for veraPDF)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: "1.11.9"
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install R packages
+        uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          # Add manuscript-specific R packages here (or remove `packages:` if
+          # your project tracks dependencies via DESCRIPTION or renv.lock).
+          packages: |
+            any::ggplot2
+            any::gt
+            any::here
+            any::ragg
+            any::knitr
+
+      - name: Install Source Sans 3 fonts (for Typst and ragg)
+        run: |
+          mkdir -p "$HOME/.local/share/fonts/source-sans-3"
+          curl -fsSL -o /tmp/source-sans.zip \
+            "https://github.com/adobe-fonts/source-sans/releases/download/3.052R/TTF-source-sans-3.052R.zip"
+          unzip -q -j /tmp/source-sans.zip "*.ttf" -d "$HOME/.local/share/fonts/source-sans-3"
+          fc-cache -fv
+
+      - name: Install Quarto accessibility tools (veraPDF and Chromium)
+        run: |
+          quarto install verapdf --no-prompt
+          quarto install chrome-headless-shell --no-prompt
+
+      - name: Verify brand.yml and R/theme.R WCAG 2.1 contrast palettes
+        run: Rscript scripts/check-brand-contrast.R
+
+      - name: Render HTML and Typst PDF/UA-1 + PDF/A-2a with Section 508 source audit
+        run: |
+          quarto render "$MANUSCRIPT" --to jml-preprint-html
+          quarto render "$MANUSCRIPT" --to jml-preprint-typst --lua-filter scripts/section508-audit.lua
+
+      - name: Generate veraPDF compliance reports (PDF/UA-1 and PDF/A-2a)
+        run: |
+          mkdir -p _508-evidence
+          PDF="${{ steps.target.outputs.stem }}.pdf"
+          VERAPDF=$(find "$HOME/.local/share/quarto" "$HOME/.cache/quarto" -name verapdf -type f 2>/dev/null | head -n 1)
+          if [ -z "$VERAPDF" ]; then
+            echo "ERROR: verapdf binary not found after quarto install verapdf" >&2
+            exit 1
+          fi
+          "$VERAPDF" -f ua1 --format html "$PDF" > _508-evidence/verapdf-ua1.html
+          "$VERAPDF" -f 2a  --format html "$PDF" > _508-evidence/verapdf-2a.html
+          "$VERAPDF" -f ua1 --format json "$PDF" > _508-evidence/verapdf-ua1.json
+
+      - name: Run HTML axe-core WCAG audit (1440x900 & 320x568)
+        run: |
+          quarto call axe . \
+            --pages "${{ steps.target.outputs.stem }}.html" \
+            --fail-on serious \
+            --report _508-evidence/axe-report.md
+
+      - name: Publish job summary
+        if: always()
+        run: |
+          {
+            echo "## Section 508 Accessibility Gate"
+            echo ""
+            if [ -f _508-evidence/brand-contrast.md ]; then
+              cat _508-evidence/brand-contrast.md
+              echo ""
+            fi
+            if [ -f _508-evidence/section508-summary.md ]; then
+              cat _508-evidence/section508-summary.md
+              echo ""
+            fi
+            if [ -f _508-evidence/axe-report.md ]; then
+              cat _508-evidence/axe-report.md
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Section 508 evidence bundle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: section508-evidence
+          if-no-files-found: warn
+          path: |
+            ${{ steps.target.outputs.stem }}.pdf
+            ${{ steps.target.outputs.stem }}.html
+            _508-evidence/

@@ -6,6 +6,9 @@
 *.pdf
 *.typ
 !_extensions/**
+_508-evidence/
+_axe-checks/
+_section508-summary.md
 
 # R session & user files
 .Rhistory
